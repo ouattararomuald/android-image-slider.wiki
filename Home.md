@@ -3,7 +3,11 @@ Welcome to the `android-image-slider` wiki!
 ## Image Loader
 
 `android-image-slider` comes in different flavours. Each with a different Image Loader.
-If you use [Picasso](https://github.com/square/picasso) to load images then you must include `com.ouattararomuald:slider-picasso:<version>`. If you use [Glide](https://github.com/bumptech/glide) then include `com.ouattararomuald:slider-glide:<version>`. 
+If you use: 
+
+- [Coil](https://github.com/coil-kt/coil) then you must include `com.ouattararomuald:slider-coil:<version>`.
+- [Glide](https://github.com/bumptech/glide) => `com.ouattararomuald:slider-glide:<version>`. 
+- [Picasso](https://github.com/square/picasso) => `com.ouattararomuald:slider-picasso:<version>`.
 
 If you want to use another library which is not currently supported, you must extend `ImageLoader#Factory` and pass your factory to `SliderAdapter`. You can take a look at the `PicassoImageLoaderFactory` implementation below.
 
@@ -12,10 +16,11 @@ If you want to use another library which is not currently supported, you must ex
 ```kotlin
 class PicassoImageLoaderFactory(
   @DrawableRes private val errorResId: Int = 0,
-  @DrawableRes private val placeholderResId: Int = 0
-) : ImageLoader.Factory<PicassoImageLoader>() {
+  @DrawableRes private val placeholderResId: Int = 0,
+  private val eventListener: ImageLoader.EventListener? = null
+) : ImageLoader.Factory<PicassoImageLoader> {
 
-  override fun create(): PicassoImageLoader = PicassoImageLoader(errorResId, placeholderResId)
+  override fun create(): PicassoImageLoader = PicassoImageLoader(errorResId, placeholderResId, eventListener)
 }
 ````
 
@@ -24,8 +29,9 @@ class PicassoImageLoaderFactory(
 ```kotlin
 class PicassoImageLoader(
   @DrawableRes private val errorResId: Int,
-  @DrawableRes private val placeholderResId: Int
-) : ImageLoader {
+  @DrawableRes private val placeholderResId: Int,
+  eventListener: EventListener? = null
+) : ImageLoader(eventListener) {
 
   /** Loads an image into the given [imageView] using the specified [path]. */
   override fun load(path: String, imageView: ImageView) {
